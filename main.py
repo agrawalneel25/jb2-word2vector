@@ -24,7 +24,7 @@ from src.evaluate import evaluate
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train word2vec (skip-gram + negative sampling)")
     parser.add_argument("--text",        type=str,   default=None,  help="Path to a plain .txt corpus file (optional)")
-    parser.add_argument("--embed-dim",   type=int,   default=50,    help="Embedding dimensionality (default: 50)")
+    parser.add_argument("--embed-dim",   type=int,   default=25,    help="Embedding dimensionality (default: 25)")
     parser.add_argument("--epochs",      type=int,   default=30,    help="Training epochs (default: 30)")
     parser.add_argument("--lr",          type=float, default=0.025, help="Initial learning rate (default: 0.025)")
     parser.add_argument("--window",      type=int,   default=3,     help="Max context window size (default: 3)")

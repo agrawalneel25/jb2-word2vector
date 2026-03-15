@@ -60,11 +60,15 @@ def nearest_neighbours(
 
     query_vec = model.W_in[word_to_idx[word]]   # (embed_dim,)
 
-    # Compute similarity against every row of W_in in one matrix op.
-    # W_in shape: (vocab_size, embed_dim)
+    # Normalise every row of W_in and the query vector, then dot.
+    # Both sides must be unit vectors for the result to be cosine similarity.
     norms = np.linalg.norm(model.W_in, axis=1, keepdims=True)  # (vocab_size, 1)
-    normed = model.W_in / np.where(norms == 0, 1.0, norms)     # avoid div-by-zero
-    scores = normed @ query_vec                                  # (vocab_size,)
+    normed = model.W_in / np.where(norms == 0, 1.0, norms)     # (vocab_size, embed_dim)
+
+    query_norm = np.linalg.norm(query_vec)
+    query_unit = query_vec / query_norm if query_norm > 0 else query_vec
+
+    scores = normed @ query_unit                                 # (vocab_size,)
 
     # Exclude the query word itself, then pick the top-k.
     scores[word_to_idx[word]] = -np.inf

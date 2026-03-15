@@ -6,6 +6,7 @@ Either reads from a plain .txt file or falls back to a built-in sample corpus.
 No model logic lives here.
 """
 
+import urllib.request
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -58,6 +59,41 @@ def load_text(path: str | None = None) -> str:
         raise FileNotFoundError(f"Text file not found: {path}")
 
     return file.read_text(encoding="utf-8").strip()
+
+
+def load_gutenberg(dest: str = "data/text8.txt") -> str:
+    """Download a small plain-text corpus from Project Gutenberg if not cached.
+
+    Downloads the first 1 MB of text8 (cleaned Wikipedia) — enough to learn
+    meaningful embeddings without taking forever. Falls back to the sample
+    corpus if the download fails.
+
+    Args:
+        dest: Local path to cache the downloaded file.
+
+    Returns:
+        Raw text string.
+    """
+    url  = "http://mattmahoney.net/dc/text8.zip"
+    path = Path(dest)
+
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+
+    print(f"  Downloading corpus from {url} ...")
+    try:
+        import zipfile, io
+        with urllib.request.urlopen(url, timeout=30) as resp:
+            data = resp.read()
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            text = zf.read("text8").decode("utf-8")[:1_000_000]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        print(f"  Saved to {dest}")
+        return text
+    except Exception as exc:
+        print(f"  Download failed ({exc}), falling back to sample corpus.")
+        return _SAMPLE_CORPUS.strip()
 
 
 def split_into_sentences(text: str) -> list[str]:
